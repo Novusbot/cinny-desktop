@@ -8,11 +8,6 @@
 use tauri::{webview::{NewWindowResponse, WebviewWindowBuilder}, WebviewUrl, TitleBarStyle};
 use tauri_plugin_opener::OpenerExt;
 
-#[cfg(feature = "updater")]
-use tauri_plugin_updater::UpdaterExt;
-#[cfg(feature = "updater")]
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
-
 pub fn run() {
     
     for key in ["NO_PROXY", "no_proxy"] {
@@ -53,40 +48,6 @@ pub fn run() {
         .plugin(tauri_plugin_os::init())             // Информация об ОС
         
         .setup(move |app| {
-            #[cfg(feature = "updater")]
-            {
-                let handle = app.handle().clone();
-                tauri::async_runtime::spawn(async move {
-                    let updater = match handle.updater() {
-                        Ok(u) => u,
-                        Err(e) => {
-                            eprintln!("Updater not available: {}", e);
-                            return;
-                        }
-                    };
-                    if let Ok(Some(update)) = updater.check().await {
-                        let version = update.version.clone();
-
-                        let should_update = handle
-                            .dialog()
-                            .message(format!(
-                                "Version {} is available.\n\nWould you like to update now?",
-                                version
-                            ))
-                            .title("Update Available")
-                            .kind(MessageDialogKind::Info)
-                            .buttons(MessageDialogButtons::YesNo)
-                            .blocking_show();
-
-                        if should_update {
-                            if update.download_and_install(|_, _| {}, || {}).await.is_ok() {
-                                handle.restart();
-                            }
-                        }
-                    }
-                });
-            }
-
             // Dev: use devUrl from tauri.conf.json (http://localhost:8080) to support HMR
             #[cfg(debug_assertions)]
             let window_url = WebviewUrl::App(Default::default());
