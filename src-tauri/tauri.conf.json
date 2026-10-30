@@ -46,7 +46,7 @@
   },
   "productName": "CinnyT",
   "mainBinaryName": "cinny",
-  "version": "4.12.7",
+  "version": "4.12.8",
   "identifier": "in.cinny.app",
   "app": {
     "security": {
