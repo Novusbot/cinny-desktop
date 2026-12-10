@@ -49,6 +49,27 @@ To build the app locally, run:
 To start local dev server, run:
 * `npm run tauri dev`
 
+### If DMG bundling fails
+
+`bundle_dmg.sh` may fail after `CinnyT.app` was already built. The `.app` is usable as-is; only
+the installer was not produced. The usual cause is a temporary disk image left mounted by an
+earlier attempt:
+
+```bash
+hdiutil info | grep -Ei 'Cinny|dmg\.'
+diskutil eject /Volumes/dmg.XXXXXX
+rm -f src-tauri/target/release/bundle/macos/rw.*.dmg
+npm run tauri build
+```
+
+To build only the `.app` (no DMG) for a quick check:
+
+```bash
+npm run tauri build -- --bundles app
+```
+
+The `STATIC_VCRUNTIME is deprecated` warning is Windows-only and does not affect the macOS build.
+
 ## Monthly cycle: shipping a Windows build to colleagues
 
 You code and push as often as you like. Once a month, when you want to hand colleagues a fresh build:
@@ -74,8 +95,16 @@ You code and push as often as you like. Once a month, when you want to hand coll
 
 A release adds a version number and a tag on top of the monthly cycle above.
 
-The web frontend version defines the release version. Keep it in sync in three places:
-`cinny/package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
+The web frontend version defines the release version. Keep it in sync in four places:
+`cinny/package.json`, `package.json` (and `package-lock.json`), `src-tauri/Cargo.toml`
+(plus `Cargo.lock`) and `src-tauri/tauri.conf.json`.
+
+The canonical way to bump everything at once:
+```bash
+npm run bump 5.0.2
+```
+It updates the npm version, `Cargo.toml`, `Cargo.lock`, `tauri.conf.json` and switches the
+`cinny` submodule to the latest tag.
 
 Then tag the web repo and pin the submodule to it, otherwise CI builds an arbitrary revision:
 ```bash
