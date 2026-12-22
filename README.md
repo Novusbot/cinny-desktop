@@ -101,7 +101,7 @@ The web frontend version defines the release version. Keep it in sync in four pl
 
 The canonical way to bump everything at once:
 ```bash
-npm run bump 5.0.2
+npm run bump 5.0.3
 ```
 It updates the npm version, `Cargo.toml`, `Cargo.lock`, `tauri.conf.json` and switches the
 `cinny` submodule to the latest tag.

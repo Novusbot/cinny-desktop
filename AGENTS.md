@@ -81,7 +81,7 @@ npm run tauri build
 
 ```bash
 cd /Users/spikalov/Проекты/Matrix/cinny-desktop
-npm run bump 5.0.2
+npm run bump 5.0.3
 ```
 
 Скрипт обновляет:
